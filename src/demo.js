@@ -139,9 +139,32 @@ async function main() {
         }),
       )
       .addMemo(StellarSdk.Memo.text(req.memo))
-      .setTimeout(120)
+      .setTimeout(Number(process.env.DEMO_TX_TIMEOUT_SECONDS || 120))
       .build();
     tx.sign(source);
+    // Always export the signed envelope locally (gitignored) so the exact
+    // transaction can be submitted through another approved route
+    // (e.g. Stellar Lab) if direct POST egress is unavailable.
+    writeFileSync(
+      new URL("../signed-tx.xdr", import.meta.url).pathname,
+      tx.toXDR() + "\n",
+      { mode: 0o600 },
+    );
+    console.log(
+      `  Signed XDR exported to signed-tx.xdr (local hash ` +
+        `${Buffer.from(tx.hash()).toString("hex")}).`,
+    );
+    if (process.env.DEMO_EXPORT_ONLY === "1") {
+      console.log("  DEMO_EXPORT_ONLY=1: skipping submission.");
+      audit.record({
+        decision: "allowed_exported_not_submitted",
+        destination: req.destination,
+        amountXlm: req.amountXlm,
+        memo: req.memo,
+        localTxHash: Buffer.from(tx.hash()).toString("hex"),
+      });
+      continue;
+    }
     try {
       const result = await server.submitTransaction(tx);
       txHash = result.hash;
@@ -174,10 +197,21 @@ async function main() {
   }
 
   if (!txHash) {
+    if (process.env.DEMO_EXPORT_ONLY === "1") {
+      console.log(
+        "\nExport-only run complete: signed XDR is in signed-tx.xdr. " +
+          "Submit it via Stellar Lab (testnet) or " +
+          "`curl -X POST --data-urlencode tx@signed-tx.xdr " +
+          "https://horizon-testnet.stellar.org/transactions` " +
+          "before its timebounds expire, then verify the hash on Horizon.",
+      );
+      return;
+    }
     console.error(
       "\nNo transaction reached the network. Policy checks and signing " +
-        "worked; submission (POST to Horizon) did not. Re-run `npm run demo` " +
-        "in an environment that allows outbound POST to horizon-testnet.stellar.org.",
+        "worked; submission (POST to Horizon) did not. The signed XDR is " +
+        "in signed-tx.xdr; submit it through an approved route before " +
+        "its timebounds expire.",
     );
     process.exit(2);
   }
