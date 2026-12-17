@@ -59,12 +59,11 @@ Run: `npm install && npm test && npm run demo`
 - Recipient: `GARE7O6V64AYCN7I6Z37ONOCI5JZ4WTH7JBCXBTVRD3ADKVBHU5QZPL2`
   - Friendbot funding tx (ledger 6292010, successful):
     https://stellar.expert/explorer/testnet/tx/7a58a910630becfe5fd415c1fec2ad7ade2f9cc05dfa79b416dad28b7ded36c8
-- Guarded payment tx: pending one `npm run demo` in an environment that
-  allows POST to Horizon testnet. On 2026-12-17 the demo ran end to end
-  (1.5 XLM allowed + signed; 50 XLM denied with PER_TX_CAP_EXCEEDED and
-  DAILY_CAP_EXCEEDED, never signed) but the build environment's egress
-  policy refused the Horizon POST, so that payment is not on-chain yet.
-  Paste the verified hash from `demo-result.json` here before submitting.
+- Guarded payment tx (1.5 XLM, memo invoice:demo-001, ledger 6299706,
+  successful=true verified on Horizon 2026-12-17):
+  https://stellar.expert/explorer/testnet/tx/7a1aead21e0ca2f7a9a8132c1b4ca93a56e49409d087d78ad01cbb847f923554
+  The paired 50 XLM request was denied (PER_TX_CAP_EXCEEDED,
+  DAILY_CAP_EXCEEDED) and never signed.
 
 ## Honest limitations
 

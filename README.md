@@ -103,20 +103,16 @@ Demo accounts (Stellar **testnet**, funded via Friendbot):
     [`7a58a910630becfe5fd415c1fec2ad7ade2f9cc05dfa79b416dad28b7ded36c8`](https://stellar.expert/explorer/testnet/tx/7a58a910630becfe5fd415c1fec2ad7ade2f9cc05dfa79b416dad28b7ded36c8)
     (ledger 6292010, successful)
 
-Guarded payment tx: produced by `npm run demo` and recorded in
-`demo-result.json` (tx hash + Horizon/explorer links).
+Guarded payment tx (1.5 XLM, memo `invoice:demo-001`, ledger 6299706,
+`successful=true` verified on Horizon 2026-12-17):
+[`7a1aead21e0ca2f7a9a8132c1b4ca93a56e49409d087d78ad01cbb847f923554`](https://stellar.expert/explorer/testnet/tx/7a1aead21e0ca2f7a9a8132c1b4ca93a56e49409d087d78ad01cbb847f923554)
+([Horizon](https://horizon-testnet.stellar.org/transactions/7a1aead21e0ca2f7a9a8132c1b4ca93a56e49409d087d78ad01cbb847f923554))
 
-Status 2026-12-17: the demo was run end to end in the build environment —
-policy allowed the 1.5 XLM request, denied the 50 XLM request
-(`PER_TX_CAP_EXCEEDED`, `DAILY_CAP_EXCEEDED`), and the allowed transaction
-was built and signed — but that environment's egress policy refused the
-POST to Horizon, so the guarded payment has not reached the network yet.
-The Friendbot funding transactions above are on-chain and verified
-(`successful=true`). Re-running `npm run demo` in an environment that
-allows outbound POST to `horizon-testnet.stellar.org` submits the guarded
-payment and writes the verified hash to `demo-result.json`; that hash
-belongs here once it exists. Nothing is mocked: the denial path and the
-signing path are the real code judges will run.
+Status 2026-12-17: the demo ran end to end — policy allowed the 1.5 XLM
+request (submitted above) and denied the 50 XLM request
+(`PER_TX_CAP_EXCEEDED`, `DAILY_CAP_EXCEEDED`, never signed). Nothing is
+mocked: the denial path and the signing path are the real code judges
+will run with `npm run demo`.
 
 ## Honest limitations
 
