@@ -1,0 +1,20 @@
+{
+  "name": "orbitpay-guard",
+  "version": "0.1.0",
+  "description": "Policy guardrails for AI-agent payments on Stellar: caps, allowlist, mandatory memo, audit log — checked before signing.",
+  "main": "src/policy.js",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

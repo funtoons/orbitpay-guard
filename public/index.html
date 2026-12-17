@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OrbitPay Guard — payment guardrails for AI agents on Stellar</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; line-height: 1.5; color: #14202e; }
+  h1 { font-size: 1.6rem; } code { background: #eef2f6; padding: .1em .35em; border-radius: 4px; word-break: break-all; }
+  .card { border: 1px solid #d7e0ea; border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .ok { color: #0a7a42; font-weight: 600; } .no { color: #b3261e; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  td, th { border-bottom: 1px solid #e3eaf1; padding: .45rem .4rem; text-align: left; vertical-align: top; }
+  .muted { color: #5b6b7c; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>🛰️ OrbitPay Guard</h1>
+<p>Guardrails for AI-agent payments on Stellar. Every payment an agent
+requests is checked by a policy engine <em>before</em> anything is signed:
+per-transaction cap, daily cap, recipient allowlist, mandatory memo, and
+balance/reserve check. Allowed payments are signed and submitted; denied
+payments are never signed and the reason is written to an audit log.</p>
+
+<div class="card">
+  <h2>Active policy (demo)</h2>
+  <table>
+    <tr><th>Rule</th><th>Value</th></tr>
+    <tr><td>Per-transaction cap</td><td>10 XLM</td></tr>
+    <tr><td>Daily cap</td><td>25 XLM</td></tr>
+    <tr><td>Recipient allowlist</td><td id="allowlist">demo recipient only</td></tr>
+    <tr><td>Memo</td><td>required (invoice hash / purpose, ≤ 28 bytes)</td></tr>
+    <tr><td>Minimum reserve kept</td><td>1 XLM + fee headroom</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Audit log (example from the testnet demo)</h2>
+  <table>
+    <tr><th>Request</th><th>Decision</th><th>Detail</th></tr>
+    <tr>
+      <td>1.5 XLM, memo <code>invoice:demo-001</code></td>
+      <td class="ok">ALLOWED</td>
+      <td id="txcell">signed &amp; submitted to Stellar testnet</td>
+    </tr>
+    <tr>
+      <td>50 XLM, memo <code>invoice:demo-002</code></td>
+      <td class="no">DENIED</td>
+      <td>PER_TX_CAP_EXCEEDED + DAILY_CAP_EXCEEDED — never signed</td>
+    </tr>
+  </table>
+  <p class="muted" id="proof">Run <code>npm run demo</code> to generate a fresh
+  testnet proof (<code>demo-result.json</code>). This page is static; when
+  served from the repo root it also tries to load that file live.</p>
+</div>
+
+<p class="muted">Built for Stellar Hacks: Full Orbit. Testnet only for now —
+see the README for honest limitations and the roadmap.</p>
+
+<script>
+  fetch("../demo-result.json").then(r => r.ok ? r.json() : null).then(p => {
+    if (!p) return;
+    document.getElementById("allowlist").innerHTML = "<code>" + p.recipient + "</code>";
+    document.getElementById("txcell").innerHTML =
+      'tx <code>' + p.txHash + '</code> · <a href="' + p.explorerUrl + '">explorer</a>' +
+      ' · <a href="' + p.horizonUrl + '">Horizon</a>';
+    document.getElementById("proof").textContent =
+      "Agent wallet " + p.agentWallet + " · ledger " + p.ledger +
+      " · successful=" + p.successful + " · verified " + p.verifiedAt;
+  }).catch(() => {});
+</script>
+</body>
+</html>
