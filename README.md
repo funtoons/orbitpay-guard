@@ -104,9 +104,19 @@ Demo accounts (Stellar **testnet**, funded via Friendbot):
     (ledger 6292010, successful)
 
 Guarded payment tx: produced by `npm run demo` and recorded in
-`demo-result.json` (tx hash + Horizon/explorer links). <!-- TODO: paste the
-verified payment tx hash here after the demo run that ships with the
-submission. -->
+`demo-result.json` (tx hash + Horizon/explorer links).
+
+Status 2026-12-17: the demo was run end to end in the build environment —
+policy allowed the 1.5 XLM request, denied the 50 XLM request
+(`PER_TX_CAP_EXCEEDED`, `DAILY_CAP_EXCEEDED`), and the allowed transaction
+was built and signed — but that environment's egress policy refused the
+POST to Horizon, so the guarded payment has not reached the network yet.
+The Friendbot funding transactions above are on-chain and verified
+(`successful=true`). Re-running `npm run demo` in an environment that
+allows outbound POST to `horizon-testnet.stellar.org` submits the guarded
+payment and writes the verified hash to `demo-result.json`; that hash
+belongs here once it exists. Nothing is mocked: the denial path and the
+signing path are the real code judges will run.
 
 ## Honest limitations
 
